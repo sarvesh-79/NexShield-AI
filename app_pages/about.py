@@ -5,6 +5,7 @@ from __future__ import annotations
 import streamlit as st
 
 from app_core.components import render_page_header
+from app_core.links import GITHUB_REPO_URL, README_URL
 from app_core.scanner import health
 
 
@@ -46,6 +47,23 @@ def main() -> None:
                 <li><strong>Per-Session Isolation:</strong> Scan history is scoped to your browser session ID so public visitors do not see each other's submitted URLs, emails, or messages.</li>
                 <li><strong>No Live Network Monitoring:</strong> The dashboard auto-refreshes your session scan history from SQLite; it does not monitor live network traffic or external inboxes.</li>
             </ul>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.subheader("Documentation and source code")
+    st.markdown(
+        f"""
+        <div class="ns-card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+            <a class="ns-pill-link" href="{README_URL}" target="_blank" rel="noopener noreferrer"
+               aria-label="Open NexShield AI README documentation on GitHub in a new tab">
+                📖 Documentation (README) ↗
+            </a>
+            <a class="ns-pill-link" href="{GITHUB_REPO_URL}" target="_blank" rel="noopener noreferrer"
+               aria-label="Open NexShield AI GitHub repository in a new tab">
+                💻 GitHub Repository ↗
+            </a>
         </div>
         """,
         unsafe_allow_html=True,

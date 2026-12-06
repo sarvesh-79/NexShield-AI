@@ -38,6 +38,16 @@ def _seed_demo_scans(session_id: str) -> None:
         )
 
 
+def _enable_demo_mode(session_id: str) -> None:
+    """Callback to enable demo mode before sidebar widgets are instantiated."""
+    st.session_state["demo_mode"] = True
+    st.session_state.pop("dash_demo_error", None)
+    try:
+        _seed_demo_scans(session_id)
+    except Exception as exc:
+        st.session_state["dash_demo_error"] = f"Could not run demo scans: {exc}"
+
+
 def _render_kpi_card(label: str, value: str, delta_text: str | None = None) -> None:
     delta_html = (
         f'<div class="ns-kpi-delta">{html.escape(delta_text)}</div>'
@@ -72,31 +82,40 @@ def _render_activity_section(session_id: str, timeframe: str) -> None:
 
     fig = go.Figure()
     fig.add_trace(
-        go.Bar(
+        go.Scatter(
             x=df["bucket"],
             y=df["phishing"],
             name="Phishing",
-            marker_color="#EF4444",
+            mode="lines+markers",
+            line=dict(color="#EF4444", width=2, shape="spline"),
+            marker=dict(size=5, color="#EF4444"),
         )
     )
     fig.add_trace(
-        go.Bar(
+        go.Scatter(
             x=df["bucket"],
             y=df["legitimate"],
             name="Legitimate",
-            marker_color="#22C55E",
+            mode="lines+markers",
+            line=dict(color="#22C55E", width=2, shape="spline"),
+            marker=dict(size=5, color="#22C55E"),
         )
     )
     fig.update_layout(
-        barmode="stack",
+        hovermode="x unified",
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(13,13,20,0.6)",
         font=dict(color="#F3F4F8", family="Inter, sans-serif"),
         margin=dict(l=16, r=16, t=16, b=16),
         height=300,
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-        xaxis=dict(showgrid=False, title=None),
-        yaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.06)", title="Scans"),
+        xaxis=dict(showgrid=False, title=None, tickfont=dict(color="#A5A6C0")),
+        yaxis=dict(
+            showgrid=True,
+            gridcolor="rgba(255,255,255,0.06)",
+            title="Scans",
+            tickfont=dict(color="#A5A6C0"),
+        ),
     )
     st.plotly_chart(fig, use_container_width=True)
 
@@ -133,15 +152,18 @@ def main() -> None:
             """,
             unsafe_allow_html=True,
         )
+        if st.session_state.get("dash_demo_error"):
+            st.error(st.session_state["dash_demo_error"])
         col_a, col_b = st.columns([1, 3])
         with col_a:
-            if st.button("Try demo mode", type="primary", use_container_width=True):
-                st.session_state["demo_mode"] = True
-                try:
-                    _seed_demo_scans(session_id)
-                except Exception as exc:
-                    st.error(f"Could not run demo scans: {exc}")
-                st.rerun()
+            st.button(
+                "Try demo mode",
+                type="primary",
+                key="dash_try_demo_btn",
+                on_click=_enable_demo_mode,
+                args=(session_id,),
+                use_container_width=True,
+            )
         return
 
     # KPI Row

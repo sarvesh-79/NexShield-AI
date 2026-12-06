@@ -150,6 +150,33 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     border: 1px solid var(--border-hairline);
 }
 
+a.ns-pill-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary) !important;
+    background-color: var(--bg-2);
+    border: 1px solid var(--border-strong);
+    text-decoration: none !important;
+    transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+a.ns-pill-link:hover {
+    background-color: var(--bg-3);
+    border-color: var(--accent);
+    box-shadow: 0 0 16px rgba(99, 102, 241, 0.25);
+}
+
+a.ns-pill-link:focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 2px !important;
+}
+
 .ns-muted {
     color: var(--text-secondary);
     font-size: 0.88rem;

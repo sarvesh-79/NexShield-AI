@@ -14,6 +14,7 @@ import streamlit as st
 
 from app_core.components import render_sidebar_brand
 from app_core.db import init_db
+from app_core.links import README_URL
 from app_core.scanner import health
 from app_core.theme import inject_theme
 
@@ -58,6 +59,13 @@ with st.sidebar:
         "Demo mode",
         key="demo_mode",
         help="Show one-click fictional (.example / .test / .invalid) sample inputs on scanner pages.",
+    )
+    st.markdown(
+        f'<a class="ns-pill-link" style="width:100%;margin-top:8px;" '
+        f'href="{README_URL}" target="_blank" rel="noopener noreferrer" '
+        f'aria-label="Open Documentation (README) on GitHub in a new tab">'
+        f'📖 Documentation (README) ↗</a>',
+        unsafe_allow_html=True,
     )
     if not model_health["healthy"]:
         st.error(

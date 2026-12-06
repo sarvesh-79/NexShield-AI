@@ -10,6 +10,12 @@ from app_core.ratelimit import RateLimitExceeded
 from app_core.scanner import MAX_TEXT_LENGTH, health, run_scan
 
 
+def _select_msg_sample(value: str) -> None:
+    """Callback to populate msg_input_text before widget instantiation."""
+    st.session_state["msg_input_text"] = value
+    st.session_state["msg_input_is_demo"] = True
+
+
 def main() -> None:
     session_id = st.session_state["session_id"]
 
@@ -32,9 +38,13 @@ def main() -> None:
         cols = st.columns(len(DEMO_SAMPLES["message"]))
         for idx, sample in enumerate(DEMO_SAMPLES["message"]):
             with cols[idx]:
-                if st.button(sample["label"], key=f"demo_msg_{idx}", use_container_width=True):
-                    st.session_state["msg_input_text"] = sample["value"]
-                    st.session_state["msg_input_is_demo"] = True
+                st.button(
+                    sample["label"],
+                    key=f"demo_msg_{idx}",
+                    on_click=_select_msg_sample,
+                    args=(sample["value"],),
+                    use_container_width=True,
+                )
 
     with st.form("message_scan_form", clear_on_submit=False):
         msg_input = st.text_area(

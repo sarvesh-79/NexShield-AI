@@ -27,10 +27,11 @@ def main() -> None:
     with col_search:
         search = st.text_input(
             "Search",
+            key="sr_search",
             placeholder="Search by Scan ID (NS-...), input text, or explanation...",
         )
     with col_dates:
-        use_dates = st.checkbox("Filter by date range", value=False)
+        use_dates = st.checkbox("Filter by date range", value=False, key="sr_use_dates")
         date_from_iso = None
         date_to_iso = None
         if use_dates:
@@ -38,6 +39,7 @@ def main() -> None:
             dr = st.date_input(
                 "Date range",
                 value=(default_start, date.today()),
+                key="sr_date_range",
                 label_visibility="collapsed",
             )
             if isinstance(dr, tuple) and len(dr) == 2:
@@ -52,7 +54,7 @@ def main() -> None:
             "Highest risk": "risk_desc",
             "Lowest risk": "risk_asc",
         }
-        sort_label = st.selectbox("Sort by", options=list(sort_options.keys()), index=0)
+        sort_label = st.selectbox("Sort by", options=list(sort_options.keys()), index=0, key="sr_sort")
         sort_key = sort_options[sort_label]
 
     # Pill Filters
@@ -114,20 +116,20 @@ def main() -> None:
     with bar_right:
         if total > 0:
             if not st.session_state.get("confirm_clear_all", False):
-                if st.button("Clear all history", use_container_width=True):
+                if st.button("Clear all history", key="sr_clear_all", use_container_width=True):
                     st.session_state["confirm_clear_all"] = True
                     st.rerun()
             else:
                 c1, c2 = st.columns(2)
                 with c1:
-                    if st.button("Confirm clear", type="primary", use_container_width=True):
+                    if st.button("Confirm clear", type="primary", key="sr_confirm_clear", use_container_width=True):
                         clear_all(session_id)
                         st.session_state["confirm_clear_all"] = False
                         st.session_state["sr_page"] = 1
                         st.session_state.pop("inspect_scan_id", None)
                         st.rerun()
                 with c2:
-                    if st.button("Cancel", use_container_width=True):
+                    if st.button("Cancel", key="sr_cancel_clear", use_container_width=True):
                         st.session_state["confirm_clear_all"] = False
                         st.rerun()
 
@@ -170,7 +172,7 @@ def main() -> None:
     if total_pages > 1:
         p1, p2, p3 = st.columns([1, 2, 1])
         with p1:
-            if st.button("Previous", disabled=page <= 1, use_container_width=True):
+            if st.button("Previous", disabled=page <= 1, key="sr_prev_page", use_container_width=True):
                 st.session_state["sr_page"] = max(1, page - 1)
                 st.rerun()
         with p2:
@@ -180,7 +182,7 @@ def main() -> None:
                 unsafe_allow_html=True,
             )
         with p3:
-            if st.button("Next", disabled=page >= total_pages, use_container_width=True):
+            if st.button("Next", disabled=page >= total_pages, key="sr_next_page", use_container_width=True):
                 st.session_state["sr_page"] = min(total_pages, page + 1)
                 st.rerun()
 

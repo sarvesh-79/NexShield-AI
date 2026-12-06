@@ -10,6 +10,12 @@ from app_core.ratelimit import RateLimitExceeded
 from app_core.scanner import MAX_TEXT_LENGTH, health, run_scan
 
 
+def _select_email_sample(value: str) -> None:
+    """Callback to populate email_input_text before widget instantiation."""
+    st.session_state["email_input_text"] = value
+    st.session_state["email_input_is_demo"] = True
+
+
 def main() -> None:
     session_id = st.session_state["session_id"]
 
@@ -30,9 +36,13 @@ def main() -> None:
         cols = st.columns(len(DEMO_SAMPLES["email"]))
         for idx, sample in enumerate(DEMO_SAMPLES["email"]):
             with cols[idx]:
-                if st.button(sample["label"], key=f"demo_email_{idx}", use_container_width=True):
-                    st.session_state["email_input_text"] = sample["value"]
-                    st.session_state["email_input_is_demo"] = True
+                st.button(
+                    sample["label"],
+                    key=f"demo_email_{idx}",
+                    on_click=_select_email_sample,
+                    args=(sample["value"],),
+                    use_container_width=True,
+                )
 
     with st.form("email_scan_form", clear_on_submit=False):
         email_input = st.text_area(

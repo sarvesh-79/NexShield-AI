@@ -119,7 +119,12 @@ def render_page_header(
                 selected_tf = tf
                 st.session_state[timeframe_key] = tf
         if primary_label and primary_page:
-            if st.button(primary_label, type="primary", use_container_width=True):
+            if st.button(
+                primary_label,
+                type="primary",
+                key=f"hdr_primary_{timeframe_key}",
+                use_container_width=True,
+            ):
                 st.switch_page(primary_page)
 
     return selected_tf
@@ -205,6 +210,7 @@ def open_scan_dialog(scan_id: int, session_id: str) -> None:
             data=pdf_bytes,
             file_name=f"{scan['short_id']}.pdf",
             mime="application/pdf",
+            key=f"dlg_pdf_{scan['id']}",
             use_container_width=True,
         )
 
